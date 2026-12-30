@@ -36,3 +36,30 @@ The newest product work is on `backup/local-2026-11-23`, not `main`. It replaces
 ## Hosting
 
 Cloudflare Pages is connected to this repository and has deployed a preview for every branch pushed so far, including the backups. Start commit messages with `[CF-Pages-Skip]` when a push or merge should not deploy. The production branch and output directory are set in Cloudflare and have not been confirmed. Assume any file in the repository can be served publicly.
+
+## Check receipt (2026-12-29 America/Chicago, 2026-12-30 UTC)
+
+Linux cloud container, Node 22.24.0, npm 10.9.9, Python 3.13.18. No credentials were used and nothing was submitted.
+
+| Check | Where | Result |
+| --- | --- | --- |
+| `bash scripts/agent-setup.sh` | migration branch | Passed; nothing to install |
+| `bash scripts/agent-check.sh` | migration branch | Passed: script syntax and 16 of 16 local URLs |
+| Same check with one image removed | scratch copy | Failed as intended |
+| `python3 -m http.server 4173 --bind 127.0.0.1` | migration branch | `/`, `/tandem/` and `/tandem/script.js` returned 200 |
+| Chromium page load at 1440 and 390 pixels wide, external hosts blocked | migration branch | Redirect and heading worked, with no script errors |
+| `bash scripts/agent-check.sh` | scratch copy of `backup/local-2026-11-23` | Passed: 20 of 20 local URLs and 17 of 17 tests |
+
+Not checked: the live Tally embed, Google Fonts, hosted Pages Functions or D1, email delivery, Windows, and real phones. `main` has no automated tests of its own.
+
+## Deferred
+
+- `README.md` still says `TALLY_FORM_URL` is empty, but it is already set in `tandem/script.js`.
+- Decide whether `backup/local-2026-11-23` becomes the active version.
+
+## Continue from here
+
+1. `git fetch origin`, then branch from `main` for small fixes to the current page. To continue the native version, create a new branch from `backup/local-2026-11-23` and leave the backup itself untouched. That branch will not have these agent files until this migration is brought into it.
+2. Run `bash scripts/agent-setup.sh` and `bash scripts/agent-check.sh`. On Windows, use Git Bash.
+3. Make one change, rerun the check, and open a pull request.
+4. Record any new decision or limit in this file.
